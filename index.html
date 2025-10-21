@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ICCT Colleges Student Portal — Text-Based Interface</title>
+<style>
+/* Reset and Base Styles */
+*{box-sizing:border-box;margin:0;padding:0} 
+body{ 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    height:100vh;
+    overflow:hidden;
+    position:relative;
+    color: white; 
+    /* Main Background Gradient */
+    background: black; 
+} 
+/* ICCT Logo Background */
+.icct-logo-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:700px;opacity:0.015;color:#003875;font-weight:700;z-index:1} 
+/* Theme Variables */
+:root{ 
+    --icct-blue: navy; 
+    --icct-blue-2:black; 
+    --card-blue:blue; 
+    --white:#ffffff; 
+    --border-color: rgba(255, 255, 255, 0.6); 
+    --hover-color: rgba(255, 255, 255, 0.15); 
+    --button-shadow: 0 4px 10px rgba(0,0,0,0.3); 
+    --green-status: #4CAF50; /* Green for Normal/Alert */
+    --red-status: #F44336; /* Red for Warning/Alarm */
+} 
+
+/* TOP BAR - Heavily modified for new information */ 
+.top-bar{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    padding:8px 28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--icct-blue);
+    z-index:60;
+    box-shadow:0 6px 20px rgba(0,0,0,0.14);
+    flex-wrap: wrap; /* Allow wrapping on small screens */
+} 
+
+/* Emergency Status Section */
+.emergency-status {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.15);
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.status-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.status-indicator.green { background: var(--green-status); }
+.status-indicator.red { background: var(--red-status); }
+
+
+.user-info{display:flex;align-items:center;gap:14px} 
+.user-avatar{
+    width:55px;
+    height:55px;
+    border-radius:8px;
+    background:linear-gradient(180deg,var(--icct-blue-2),var(--icct-blue));
+    border: 3px solid var(--white); 
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    color:var(--white);
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
+} 
+.user-details h3{font-size:15px;font-weight:800;color:var(--white)} 
+.user-details p{font-size:11px;color:rgba(255,255,255,0.92)} 
+.student-id{background:rgba(255,255,255,0.06);padding:4px 10px;border-radius:6px;color:var(--white);font-weight:800;font-size:11px;margin-top:6px} 
+
+/* TOP ICONS (Buttons) - CONVERTED TO TEXT BUTTONS */ 
+.top-icons{display:flex;gap:10px;align-items:center} 
+.icon-btn{
+    min-width: 100px; /* Give it space for text */
+    height:35px; /* Adjust height for text */
+    padding: 0 12px;
+    border-radius:4px; /* Smaller radius for text button */
+    background:var(--icct-blue);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    border:2px solid var(--border-color); /* Smaller border */
+    color:var(--white);
+    font-size:12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    transition:transform .14s ease,background .14s ease, box-shadow .14s ease;
+    position: relative;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3); /* Lighter shadow */
+} 
+.icon-btn:hover{
+    transform:scale(1.03); 
+    background:var(--icct-blue-2);
+    box-shadow: 0 0 10px rgba(255,255,255,0.4); 
+} 
+.notification-dot{position:absolute;top:-6px;right:-6px;width:14px;height:14px;background:#d32f2f;border-radius:50%;border:2px solid var(--white)} 
+
+/* QUICK STATS */ 
+.quick-stats{position:absolute;top:100px;left:145px;display:flex;gap:15px;z-index:40} 
+.stat-card{
+    background:var(--icct-blue);
+    padding:12px 18px;
+    border-radius:8px;
+    color:var(--white);
+    min-width:110px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.12); 
+    border:2px solid var(--border-color);
+} 
+.stat-label{font-size:11px;color:rgba(255,255,255,0.92);font-weight:800;text-transform:uppercase} 
+.stat-value{font-size:22px;font-weight:900;color:var(--white)} 
+
+/* LEFT PANEL (Buttons) - CONVERTED TO TEXT BUTTONS */ 
+.left-panel{position:absolute;left:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:40} 
+.side-btn{
+    width:120px; /* Wider for text */
+    height:45px; /* Shorter for text */
+    background:var(--icct-blue);
+    border-radius:6px;
+    color:var(--white);
+    display:flex;
+    flex-direction:row; /* Changed to row for compact text */
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    border:3px solid var(--border-color); 
+    transition:transform .14s ease,background .14s, box-shadow .14s ease;
+    box-shadow: var(--button-shadow); 
+    font-weight: 800;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 0 10px;
+} 
+.side-btn:hover{
+    transform:translateX(6px) scale(1.02); /* Less aggressive hover */
+    background:var(--icct-blue-2);
+    box-shadow: -4px 0 15px rgba(0,0,0,0.5); 
+} 
+/* Removed .side-btn-icon and .side-btn-label styles as they're no longer needed */
+
+
+/* CENTER DASHBOARD */ 
+.center-dashboard{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:950px;height:540px;z-index:30;display:flex;flex-direction:column;gap:14px} 
+.dashboard-title{text-align:center;font-size:32px;font-weight:900;padding:12px;border-radius:10px;background:var(--icct-blue);color:var(--white);box-shadow:0 8px 22px rgba(0,0,0,0.12); border:2px solid var(--border-color);} 
+
+/* ANNOUNCEMENTS - Text-based styling maintained but simplified */ 
+.announcements-wrapper{flex:1;background:var(--icct-blue);border-radius:10px;padding:12px;border:2px solid var(--border-color); overflow:hidden;position:relative} 
+.announcements-viewport{
+    height:100%;
+    width:100%;
+    overflow:hidden;
+    position:relative;
+    padding-bottom: 20px; 
+} 
+.announcements-list{display:flex;flex-direction:column;gap:12px;position:absolute;left:0;top:0;width:100%} 
+.announcement-card{
+    padding:16px;
+    border-radius:8px;
+    background:var(--card-blue);
+    color:var(--white);
+    border:2px solid rgba(255,255,255,0.2); 
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    cursor:pointer;
+    transition: background .14s ease, transform .14s ease;
+    /* New: Text emphasis */
+    text-align: left;
+} 
+.announcement-card:hover {
+    background: var(--icct-blue-2); 
+    transform: translateY(-1px); 
+}
+.announcement-title{font-weight:900;font-size:18px;margin-bottom:6px} 
+.announcement-meta{font-size:12px;opacity:0.94;margin-bottom:8px} 
+.announcement-content{font-size:14px;opacity:0.98} 
+/* pause animation when hovering */ 
+.announcements-wrapper:hover .announcements-list{animation-play-state:paused} 
+
+/* RIGHT PANEL - Text-based styling maintained but simplified */ 
+.right-panel{
+    position:absolute;
+    right:20px;
+    top:110px;
+    width:350px;
+    background:var(--icct-blue);
+    border-radius:12px;
+    padding:16px;
+    color:var(--white);
+    z-index:40;
+    box-shadow:0 8px 24px rgba(0,0,0,0.12); 
+    border:2px solid var(--border-color); 
+} 
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:2px solid rgba(255,255,255,0.06);padding-bottom:8px} 
+.panel-title{font-weight:900} 
+.service-item{
+    background:transparent;
+    padding:12px;
+    border-radius:8px;
+    border:2px solid var(--border-color); 
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition: background .14s ease, transform .14s ease, box-shadow .14s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+} 
+.service-item:hover {
+    background: var(--hover-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+/* Removed .service-icon as it's not needed */
+.service-name{font-weight:900} 
+.service-desc{font-size:12px;opacity:0.95} 
+
+/* BOTTOM NAV (Buttons) - CONVERTED TO TEXT BUTTONS */ 
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:70px;background:var(--icct-blue);display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 20px;z-index:60; border-top:2px solid var(--border-color);} 
+.nav-tab{
+    min-width:120px;
+    height:50px;
+    border-radius:6px;
+    background:transparent;
+    border:2px solid var(--border-color); 
+    display:flex;
+    flex-direction:row; /* Changed to row for compact text */
+    align-items:center;
+    justify-content:center;
+    color:var(--white);
+    cursor:pointer;
+    transition:transform .14s ease,background .14s, box-shadow .14s ease;
+    box-shadow: var(--button-shadow); 
+    font-weight: 800;
+    font-size: 13px;
+    text-transform: uppercase;
+    padding: 0 10px;
+} 
+.nav-tab:hover{
+    transform:translateY(-4px); /* Less aggressive hover lift */
+    background:var(--hover-color);
+    box-shadow: 0 -4px 10px rgba(0,0,0,0.3);
+} 
+.nav-tab.active{transform:translateY(-8px);background:var(--icct-blue-2);box-shadow: 0 -6px 12px rgba(0,0,0,0.5);}
+/* Removed .nav-tab-icon and .nav-tab-label styles */
+
+/* MODAL */ 
+.modal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;padding:20px;z-index:200} 
+.modal.active{display:flex} 
+.modal-content{background:#fff;border-radius:10px;max-width:900px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,0.3)} 
+.modal-header{padding:14px 18px;border-radius:10px 10px 0 0;background:var(--icct-blue);color:var(--white);display:flex;justify-content:space-between;align-items:center;font-weight:900} 
+.modal-body{padding:18px;color:#111} 
+.close-modal{background:transparent;border:2px solid var(--white);color:var(--white);padding:8px 12px;border-radius:8px;cursor:pointer; transition: background .14s ease} 
+.close-modal:hover {background: rgba(255, 255, 255, 0.25);} 
+.modal-close-btn{background:#fff;border:1px solid rgba(0,0,0,0.18);padding:8px 12px;border-radius:8px;cursor:pointer; transition: background .14s ease} 
+.modal-close-btn:hover {background: #f0f0f0;}
+
+/* Custom styles for Charts (to prevent infinite stretch) */
+.chart-container {
+    flex: 1;
+    min-width: 260px;
+    height: 260px; 
+    display: flex;
+    flex-direction: column;
+}
+.chart-container h4 {
+    margin: 6px 0;
+}
+.chart-wrapper {
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+}
+
+/* responsive */ 
+@media (max-width:1100px){ 
+    .center-dashboard{width:92%} 
+    .right-panel{display:none} 
+    .left-panel{left:10px} 
+    .quick-stats{left:120px} 
+} 
+</style>
+</head>
+<body>
+    <div class="icct-logo-bg">ICCT</div>
+
+    <header class="top-bar" role="banner">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+            <div style="font-size:14px; font-weight:900; color:#b0c6f5;">
+                ICCT ANTIPOLO CAMPUS
+            </div>
+            <div class="emergency-status">
+                <div class="status-item">
+                    EMERGENCY STATUS: 
+                    <span class="status-indicator green" title="Normal Operation"></span>
+                    <span>GREEN</span>
+                </div>
+                <div class="status-item">
+                    TYPHOON: 
+                    <span style="font-weight:400;">SIGNAL NO. 1</span>
+                </div>
+                <div class="status-item">
+                    EARTHQUAKE: 
+                    <span style="font-weight:400;">MAGNITUDE 2.5</span>
+                </div>
+                <div class="status-item">
+                    WEATHER: 
+                    <span style="font-weight:400;">☀️ 32°C</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="user-info">
+            <div class="user-avatar">JD</div>
+            <div class="user-details">
+                <h3>CALIBARA, JERZEEN BENEDICT ROSALES</h3>
+                <p>BSIT-8 • Bachelor of Science in Information Technology</p>
+                <div class="student-id">ID: CA202305643</div>
+            </div>
+        </div>
+
+        <nav class="top-icons" aria-label="top actions">
+            <div class="icon-btn" onclick="showModal('notifications')">NOTIFICATIONS<div class="notification-dot" title="3 new"></div></div>
+            <div class="icon-btn" onclick="showModal('messages')">MESSAGES</div>
+            <div class="icon-btn" onclick="showModal('classmates')">CLASSMATES</div>
+            <div class="icon-btn" onclick="showModal('settings')">SETTINGS</div>
+        </nav>
+    </header>
+
+    <div class="quick-stats" aria-hidden="false">
+        <div class="stat-card"><div class="stat-label">Trimester</div><div class="stat-value">2nd</div></div>
+        <div class="stat-card"><div class="stat-label">Status</div><div class="stat-value">ACTIVE</div></div>
+        <div class="stat-card"><div class="stat-label">Balance</div><div class="stat-value">₱0</div></div>
+    </div>
+
+    <nav class="left-panel" aria-label="side actions">
+        <div class="side-btn" onclick="showModal('enrollment')">ENROLLMENT</div>
+        <div class="side-btn" onclick="showModal('grades')">GRADES</div>
+        <div class="side-btn" onclick="showModal('schedule')">SCHEDULE</div>
+        <div class="side-btn" onclick="showModal('blackboard')">BLACKBOARD</div>
+        <div class="side-btn" onclick="showModal('classroom')">CLASSROOM</div>
+        <div class="side-btn" onclick="showModal('documents')">DOCUMENTS</div>
+    </nav>
+
+    <main class="center-dashboard" role="main" aria-label="announcements">
+        <div class="dashboard-title">ICCT ANNOUNCEMENTS </div>
+        <div class="announcements-wrapper" id="announcementsWrapper">
+            <div class="announcements-viewport" id="announcementsViewport">
+                <div class="announcements-list" id="annList">
+                    </div>
+            </div>
+        </div>
+    </main>
+
+    <aside class="right-panel" role="complementary" aria-label="quick services">
+        <div class="panel-header">
+            <div class="panel-title">QUICK SERVICES</div>
+            <div style="font-size:12px;color:#4CAF50;font-weight:900">● Online</div>
+        </div>
+        <div class="service-item" onclick="showModal('shifting')">
+            <div><div class="service-name">Shifting Course</div><div class="service-desc">Change program/major</div></div>
+        </div>
+        <div class="service-item" onclick="showModal('drop')">
+            <div><div class="service-name">Drop Subject</div><div class="service-desc">Remove from load</div></div>
+        </div>
+        <div class="service-item" onclick="showModal('change')">
+            <div><div class="service-name">Change Section</div><div class="service-desc">Switch class schedule</div></div>
+        </div>
+        <div class="service-item" onclick="showModal('graduation')">
+            <div><div class="service-name">Graduation App</div><div class="service-desc">Apply for graduation</div></div>
+        </div>
+        <div class="service-item" onclick="showModal('credentials')">
+            <div><div class="service-name">Credentials</div><div class="service-desc">TOR, Diploma, etc.</div></div>
+        </div>
+        <div class="service-item" onclick="showModal('orf')">
+            <div><div class="service-name">ORF Download</div><div class="service-desc">Get enrollment form</div></div>
+        </div>
+    </aside>
+
+    <nav class="bottom-nav" role="navigation" aria-label="bottom nav">
+        <div class="nav-tab" onclick="showModal('enrollment')">ENROLLMENT</div>
+        <div class="nav-tab" onclick="showModal('grades')">GRADES</div>
+        <div class="nav-tab" onclick="showModal('schedule')">SCHEDULE</div>
+        <div class="nav-tab" onclick="showModal('blackboard')">BLACKBOARD</div>
+    </nav>
+
+    <div id="modal" class="modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header">
+                <div id="modalTitle">Title</div>
+                <div><button class="close-modal" onclick="closeModal()">CLOSE</button></div>
+            </div>
+            <div class="modal-body" id="modalBody">Content...</div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        /* ---------------- ANNOUNCEMENTS DATA ---------------- */ 
+        const announcements = [ 
+            {id:'announcement1', title:'URGENT: Enrollment Deadline Extension', date:'Posted: October 19, 2025', content:"The enrollment period for 2nd Trimester AY 2024-2025 has been extended until October 25, 2025. Students who haven't enrolled yet are advised to complete their enrollment at the earliest possible time."}, 
+            {id:'announcement2', title:'Outstanding Balance Reminder', date:'Posted: October 18, 2025', content:'Students with outstanding balances from previous terms must settle their accounts before October 30, 2025 to avoid enrollment restrictions.'}, 
+            {id:'announcement3', title:'Graduation Application Now Open', date:'Posted: October 17, 2025', content:'Students expecting to graduate this academic year may now file their application for graduation. Please coordinate with the Registrar\'s Office and ensure all clearances are complete.'}, 
+            {id:'announcement4', title:'Blackboard LMS Update', date:'Posted: October 16, 2025', content:'Blackboard will be under maintenance on Oct 21, 2025 from 12:00 AM to 4:00 AM.'}, 
+            {id:'announcement5', title:'Library Operating Hours Update', date:'Posted: October 15, 2025', content:'Starting Oct 20, 2025: Weekdays 7:00 AM - 8:00 PM; Saturdays 8:00 AM - 5:00 PM.'}, 
+            {id:'announcement6', title:'ICCT Intramurals 2025', date:'Posted: October 14, 2025', content:'Get ready for ICCT Intramurals 2025! The sports fest will be held Nov 5-8, 2025.'} 
+        ]; 
+
+        /* Build announcement elements and duplicate them to enable seamless loop */ 
+        const annList = document.getElementById('annList'); 
+        function createAnnouncementCard(a){ 
+            const div = document.createElement('div'); 
+            div.className = 'announcement-card'; 
+            div.dataset.id = a.id; 
+            // Removed emojis/icons from title for text-based look
+            div.innerHTML = `<div class="announcement-title">${a.title}</div>
+                             <div class="announcement-meta">${a.date}</div>
+                             <div class="announcement-content">${a.content}</div>`; 
+            div.onclick = () => showModal(a.id); 
+            return div; 
+        } 
+        function initAnnouncements(){ 
+            annList.innerHTML = ''; 
+            // add originals 
+            announcements.forEach(a => annList.appendChild(createAnnouncementCard(a))); 
+            // duplicate for loop 
+            announcements.forEach(a => annList.appendChild(createAnnouncementCard(a))); 
+        } 
+        initAnnouncements(); 
+
+        /* Dynamically compute scroll length and create keyframes for smooth infinite vertical scroll */ 
+        function setupAnnouncementScroll(){ 
+            const list = document.getElementById('annList'); 
+            requestAnimationFrame(() => { 
+                const originalCount = announcements.length; 
+                let heightOriginal = 0; 
+                for(let i=0;i<originalCount;i++){ 
+                    const el = list.children[i]; 
+                    heightOriginal += el.offsetHeight; 
+                    heightOriginal += 12; 
+                } 
+                if(heightOriginal < 200) heightOriginal = 200; 
+
+                const pixelsPerSecond = 40; 
+                const duration = Math.max(10, Math.round(heightOriginal / pixelsPerSecond)); 
+
+                const styleId = 'ann-dyn-keyframes'; 
+                let styleEl = document.getElementById(styleId); 
+                if(styleEl) styleEl.remove(); 
+                styleEl = document.createElement('style'); 
+                styleEl.id = styleId; 
+
+                styleEl.innerHTML = `@keyframes annScroll { 
+                    0% { transform: translateY(0); } 
+                    100% { transform: translateY(-${heightOriginal}px); } 
+                }`; 
+                document.head.appendChild(styleEl); 
+
+                list.style.animation = `annScroll ${duration}s linear infinite`; 
+            }); 
+        } 
+        setupAnnouncementScroll(); 
+        window.addEventListener('resize', () => { 
+            clearTimeout(window._annResizeTimer); 
+            window._annResizeTimer = setTimeout(setupAnnouncementScroll, 150); 
+        }); 
+
+        /* ---------------- MODAL SYSTEM & CONTENT (with charts) ---------------- */ 
+        const modal = document.getElementById('modal'); 
+        const modalTitle = document.getElementById('modalTitle'); 
+        const modalBody = document.getElementById('modalBody'); 
+        let activeCharts = []; 
+
+        const gradesModalContent = `
+            <p><strong>GWA:</strong> 1.75 &nbsp; <strong>Units:</strong> 21</p>
+            <div class="chart-wrapper"> 
+                <div class="chart-container"> 
+                    <h4 style="margin:6px 0">Subject Grades</h4> 
+                    <canvas id="gradesChart"></canvas> 
+                </div> 
+                <div class="chart-container"> 
+                    <h4 style="margin:6px 0">Balance History</h4> 
+                    <canvas id="balanceChart"></canvas> 
+                </div> 
+            </div> 
+            <p style="margin-top:12px">Note: Charts are sample/example visualizations.</p>
+        `;
+
+        const modalData = { 
+            enrollment: { 
+                title:'Enrollment Portal', 
+                body:`<p><strong>Status:</strong> Not yet enrolled</p> 
+                      <p><strong>Available Trimesters:</strong> 2nd Trimester AY 2024-2025</p> 
+                      <p><strong>Actions:</strong></p> 
+                      <ul><li>Start Enrollment</li><li>View Fees</li><li>Download ORF</li></ul>`
+            }, 
+            grades: { 
+                title:'Grades Report (Preview)', 
+                body: gradesModalContent
+            }, 
+            schedule: { 
+                title:'Class Schedule', 
+                body:`<table style="width:100%;border-collapse:collapse;color:#111"> 
+                      <tr><td style="padding:8px;border:1px solid #eee">Mon-Wed</td><td style="padding:8px;border:1px solid #eee">8:00 AM - 12:00 PM (Programming)</td></tr> 
+                      <tr><td style="padding:8px;border:1px solid #eee">Tue-Thu</td><td style="padding:8px;border:1px solid #eee">1:00 PM - 4:00 PM (Capstone 2)</td></tr> 
+                      <tr><td style="padding:8px;border:1px solid #eee">Fri</td><td style="padding:8px;border:1px solid #eee">Online Consultation</td></tr> 
+                      </table>`
+            }, 
+            blackboard: { 
+                title:'Blackboard LMS', 
+                body:`<p>Active Courses: Programming 1, Capstone 2</p> 
+                      <p><strong>Upcoming:</strong> Quiz - Programming 1 (Oct 23, 2025)</p> 
+                      <a href="https://icct.blackboard.com/" target="_blank" 
+                         style="
+                            background:#fff;
+                            border:1px solid rgba(0,0,0,0.18);
+                            padding:8px 12px;
+                            border-radius:8px;
+                            cursor:pointer;
+                            transition: background .14s ease;
+                            text-decoration: none;
+                            color: #111;
+                            display: inline-block;
+                            margin-top:10px;
+                         "
+                         onmouseover="this.style.background='#f0f0f0';"
+                         onmouseout="this.style.background='#fff';"
+                      >OPEN BLACKBOARD</a>`
+            }, 
+            classroom: {title:'Classroom', body:'Room 203 - Main Building<br>Adviser: Prof. dela Cruz<br>Section: BSIT-8'}, 
+            documents: {title:'Documents', body:'• TOR (Request)<br>• Diploma (Process)<br>• Enrollment Form (Download)'}, 
+            notifications: {title:'Notifications', body:'• 3 New Announcements<br>• System maintenance scheduled'}, 
+            messages: {title:'Messages', body:'No new messages'}, 
+            classmates: {title:'Classmates', body:'Total: 45<br>Active: 43<br>Main group: IT-BSIT8-Chat'}, 
+            settings: {title:'Settings', body:'Account settings, password, and preferences'}, 
+            shifting: {title:'Shifting Course', body:'Shifting to a different program — download form and submit to Registrar.'}, 
+            drop: {title:'Drop Subject', body:'Select subject to drop and confirm. Consult your adviser before proceeding.'}, 
+            change: {title:'Change Section', body:'Check available sections and request a transfer.'}, 
+            graduation: {title:'Graduation Application', body:'File your application and secure clearances from all offices.'}, 
+            credentials: {title:'Credentials Request', body:'Request TOR, Diploma or Certification — allow 7-10 working days.'}, 
+            orf: {title:'ORF Download', 
+                body:'Click to download your current Enrollment Form (ORF). <br><button class="modal-close-btn" style="margin-top:10px" onclick="alert(\'Downloading ORF (placeholder)\')">Download ORF</button>'} 
+        }; 
+
+        // announcements also reference modalData keys for their detailed view 
+        announcements.forEach(a => modalData[a.id] = { 
+            title: a.title, 
+            body: `<p><em>${a.date}</em></p><p>${a.content}</p>` 
+        }); 
+
+        function showModal(key){ 
+            activeCharts.forEach(c => { try { c.destroy(); } catch(e) {} }); 
+            activeCharts = []; 
+
+            const data = modalData[key] || {title:'Information', body:'No details available.'}; 
+            
+            modalTitle.innerHTML = data.title; 
+            modalBody.innerHTML = data.body; 
+            modal.classList.add('active'); 
+            modal.setAttribute('aria-hidden','false'); 
+
+            if(key === 'grades'){ 
+                setTimeout(() => { 
+                    renderGradesChart(); 
+                    renderBalanceChart(); 
+                }, 70); 
+            }
+        } 
+
+        function closeModal(){ 
+            modal.classList.remove('active'); 
+            modal.setAttribute('aria-hidden','true'); 
+            activeCharts.forEach(c => { try{ c.destroy(); } catch(e){} }); 
+            activeCharts = []; 
+        } 
+
+        modal.addEventListener('click', (e) => { 
+            if(e.target === modal) closeModal(); 
+        }); 
+        document.addEventListener('keydown', (e) => { 
+            if(e.key === 'Escape') closeModal(); 
+        }); 
+
+        /* ---------------- Chart rendering (Chart.js) ---------------- */ 
+        function renderGradesChart(){ 
+            const ctx = document.getElementById('gradesChart');
+            if (!ctx) return; 
+            const subjects = ['Programming 1','Math','Network','OS','Capstone']; 
+            const grades = [1.25,1.50,1.75,1.50,1.75]; 
+            const inverted = grades.map(v => 5 - v); 
+            
+            const chart = new Chart(ctx.getContext('2d'), { 
+                type: 'bar', 
+                data: { 
+                    labels: subjects, 
+                    datasets: [{ 
+                        label: 'Grade (inverted for visualization)', 
+                        data: inverted, 
+                        borderRadius: 6, 
+                        barThickness: 28, 
+                        backgroundColor: 'rgba(0,56,117,0.9)' 
+                    }] 
+                }, 
+                options: { 
+                    responsive:true, 
+                    maintainAspectRatio:false, 
+                    scales:{ 
+                        y:{
+                            beginAtZero:true,
+                            max: 5, 
+                            ticks:{
+                                stepSize:1,
+                                callback: function(value) {
+                                    return (5 - value).toFixed(2);
+                                }
+                            }
+                        } 
+                    }, 
+                    plugins:{legend:{display:false}, tooltip:{callbacks:{label: function(context){
+                        let label = context.dataset.label || '';
+                        if(label) label += ': ';
+                        label += (5 - context.parsed.y).toFixed(2); 
+                        return label;
+                    }}}} 
+                } 
+            }); 
+            activeCharts.push(chart); 
+        } 
+
+        function renderBalanceChart(){ 
+            const ctx = document.getElementById('balanceChart');
+            if (!ctx) return; 
+            const labels = ['Jul','Aug','Sep','Oct']; 
+            const dataPoints = [1200, 600, 300, 0]; 
+            
+            const chart = new Chart(ctx.getContext('2d'), { 
+                type: 'line', 
+                data: { 
+                    labels, 
+                    datasets: [{ 
+                        label:'Balance (₱)', 
+                        data: dataPoints, 
+                        fill:true, 
+                        tension:0.3, 
+                        borderWidth:2, 
+                        pointRadius:4, 
+                        borderColor:'rgba(0,56,117,0.95)', 
+                        backgroundColor:'rgba(0,56,117,0.1)' 
+                    }] 
+                }, 
+                options:{ 
+                    responsive:true, 
+                    maintainAspectRatio:false, 
+                    plugins:{legend:{display:false}}, 
+                    scales:{y:{beginAtZero:true, ticks:{callback: function(value){return '₱' + value;}}}} 
+                } 
+            }); 
+            activeCharts.push(chart); 
+        } 
+
+        function init(){ 
+            document.getElementById('annList').style.transform = 'translateY(0)'; 
+            setTimeout(setupAnnouncementScroll, 80); 
+        } 
+        init(); 
+
+        window.showModal = showModal; 
+        window.closeModal = closeModal; 
+    </script>
+</body>
+</html>
